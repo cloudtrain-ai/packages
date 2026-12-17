@@ -26,16 +26,16 @@
   "peerDependencies": {
     "react": ">=18",
     "react-native": ">=0.70",
-    "react-native-svg": ">=13",
     "react-native-markdown-display": ">=7",
-    "react-native-safe-area-context": ">=4"
+    "react-native-safe-area-context": ">=4",
+    "react-native-svg": ">=13"
   },
   "dependencies": {
     "@cloudtrain/sdk": "*"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0",
-    "react-native-safe-area-context": "^5.10.0",
+    "@types/react": "^19.3.4",
+    "react-native-safe-area-context": "^5.11.1",
     "typescript": "^6.0.3"
   }
 }

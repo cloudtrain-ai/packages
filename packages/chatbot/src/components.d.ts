@@ -30,6 +30,11 @@ export namespace Components {
          */
         "hideBranding": boolean;
         /**
+          * Render the chat in the page instead of as a floating widget: no button in the corner, no close button, always open. The chat fills the element it is placed in, so give that element a height (a full-page chat link uses `height: 100dvh`).
+          * @default false
+         */
+        "inline": boolean;
+        /**
           * @default {}
          */
         "meta": Object;
@@ -124,6 +129,11 @@ declare namespace LocalJSX {
          */
         "hideBranding"?: boolean;
         /**
+          * Render the chat in the page instead of as a floating widget: no button in the corner, no close button, always open. The chat fills the element it is placed in, so give that element a height (a full-page chat link uses `height: 100dvh`).
+          * @default false
+         */
+        "inline"?: boolean;
+        /**
           * @default {}
          */
         "meta"?: Object;
@@ -201,6 +211,7 @@ declare namespace LocalJSX {
         "position": 'bottom-right' | 'bottom-left';
         "revealDelayMs": number;
         "defaultOpen": boolean;
+        "inline": boolean;
         "persistConversation": boolean;
         "persistTtlHours": number;
         "persistStorageKey": string;

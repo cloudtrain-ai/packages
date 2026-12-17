@@ -2,6 +2,11 @@
   display: block;
 }
 
+/* In the page, the chat takes the height its container gives it. */
+:host([inline]) {
+  height: 100%;
+}
+
 /* A ring that grows out of the button and fades. Transform and opacity
    only, on a pseudo-element, so the compositor runs it: the earlier
    box-shadow keyframe re-painted the button on the main thread every frame

@@ -228,6 +228,12 @@ export type CloudtrainChatbotProps = {
    */
   defaultOpen?: boolean;
   /**
+   * Render the chat in the screen instead of as a floating button and a
+   * modal: no button, no close, always open. It fills its parent (flex: 1),
+   * and the screen around it owns the safe area.
+   */
+  inline?: boolean;
+  /**
    * Persist the conversation in AsyncStorage so it survives app restarts.
    * Requires `@react-native-async-storage/async-storage` to be installed.
    * Defaults to `true`; silently no-ops if AsyncStorage is not available.
@@ -270,6 +276,7 @@ export const CloudtrainChatbot = (props: CloudtrainChatbotProps) => {
     onLeadCaptured,
     revealDelayMs = 0,
     defaultOpen = false,
+    inline = false,
     persistConversation = true,
     persistTtlHours = 24 * 7,
     persistStorageKey,
@@ -293,8 +300,8 @@ export const CloudtrainChatbot = (props: CloudtrainChatbotProps) => {
     [apiKey, baseUrl],
   );
 
-  const [isOpen, setIsOpen] = useState(defaultOpen);
-  const [hasOpenedOnce, setHasOpenedOnce] = useState(defaultOpen);
+  const [isOpen, setIsOpen] = useState(defaultOpen || inline);
+  const [hasOpenedOnce, setHasOpenedOnce] = useState(defaultOpen || inline);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -820,38 +827,8 @@ export const CloudtrainChatbot = (props: CloudtrainChatbotProps) => {
     opacity: pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }),
   };
 
-  return (
+  const panel = (
     <>
-      <View style={[styles.fab, fabPositionStyle]} pointerEvents="box-none">
-        {!hasOpenedOnce && !isOpen && (
-          <Animated.View
-            style={[styles.pulseRing, { backgroundColor: theme.primary }, pulseRingStyle]}
-            pointerEvents="none"
-          />
-        )}
-        <Pressable
-          onPress={open}
-          accessibilityLabel="Open chat"
-          style={({ pressed }) => [
-            styles.fabBtn,
-            { backgroundColor: theme.primary, transform: [{ scale: pressed ? 0.95 : 1 }] },
-          ]}
-        >
-          <ChatIcon size={28} color={theme.messageIcon} />
-          {displayAvatar && (
-            <Image
-              source={{ uri: displayAvatar }}
-              onLoad={() => setFabAvatarLoaded(true)}
-              style={[StyleSheet.absoluteFill, { borderRadius: 28, opacity: fabAvatarLoaded ? 1 : 0 }]}
-              resizeMode="cover"
-            />
-          )}
-        </Pressable>
-      </View>
-
-      <Modal visible={isOpen} animationType="slide" transparent onRequestClose={close} statusBarTranslucent>
-        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <SafePanelView backgroundColor={theme.background}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.modalRoot}
@@ -860,7 +837,7 @@ export const CloudtrainChatbot = (props: CloudtrainChatbotProps) => {
             botName={displayName}
             avatarUrl={displayAvatar}
             theme={theme}
-            onClose={close}
+            onClose={inline ? undefined : close}
             onReset={messages.length > 0 ? requestReset : undefined}
           />
 
@@ -1151,6 +1128,46 @@ export const CloudtrainChatbot = (props: CloudtrainChatbotProps) => {
             </Pressable>
           </Pressable>
         )}
+    </>
+  );
+
+  if (inline) {
+    return <View style={{ flex: 1, backgroundColor: theme.background }}>{panel}</View>;
+  }
+
+  return (
+    <>
+      <View style={[styles.fab, fabPositionStyle]} pointerEvents="box-none">
+        {!hasOpenedOnce && !isOpen && (
+          <Animated.View
+            style={[styles.pulseRing, { backgroundColor: theme.primary }, pulseRingStyle]}
+            pointerEvents="none"
+          />
+        )}
+        <Pressable
+          onPress={open}
+          accessibilityLabel="Open chat"
+          style={({ pressed }) => [
+            styles.fabBtn,
+            { backgroundColor: theme.primary, transform: [{ scale: pressed ? 0.95 : 1 }] },
+          ]}
+        >
+          <ChatIcon size={28} color={theme.messageIcon} />
+          {displayAvatar && (
+            <Image
+              source={{ uri: displayAvatar }}
+              onLoad={() => setFabAvatarLoaded(true)}
+              style={[StyleSheet.absoluteFill, { borderRadius: 28, opacity: fabAvatarLoaded ? 1 : 0 }]}
+              resizeMode="cover"
+            />
+          )}
+        </Pressable>
+      </View>
+
+      <Modal visible={isOpen} animationType="slide" transparent onRequestClose={close} statusBarTranslucent>
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <SafePanelView backgroundColor={theme.background}>
+        {panel}
         </SafePanelView>
         </SafeAreaProvider>
       </Modal>

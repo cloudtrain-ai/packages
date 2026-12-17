@@ -159,6 +159,7 @@ Props use camelCase, like any React component. (Only when using the raw `<cloudt
 | `position`        | "bottom-right" \| "bottom-left" | ❌ No | Corner of the viewport where the FAB and panel anchor. Defaults to `bottom-right`. |
 | `revealDelayMs`   | Number | ❌ No    | Ms between each character in the streaming reveal animation. `0` (default) shows characters as they arrive; positive values produce a typewriter effect. |
 | `defaultOpen`     | Boolean | ❌ No   | If `true`, the chat panel opens automatically on mount. Defaults to `false`. |
+| `inline`          | Boolean | ❌ No   | If `true`, the chat renders in the page instead of as a floating widget: always open, no button in the corner, no close button. It fills its container, so give that a height (e.g. `100dvh` for a full-page chat). Defaults to `false`. |
 | `persistConversation` | Boolean | ❌ No | Persist the conversation in `localStorage` so it survives page reloads. Defaults to `true`. |
 | `persistTtlHours` | Number | ❌ No  | How long (in hours) to keep a persisted conversation before discarding on next load. Defaults to `168` (7 days). Pass `0` for indefinite. |
 | `persistStorageKey` | String | ❌ No | Override the `localStorage` key. Defaults to `cloudtrain-chat`. Set distinct keys if running multiple chatbots on the same page. |

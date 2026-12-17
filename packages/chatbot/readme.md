@@ -134,6 +134,7 @@ Here’s a full example of the chatbot integrated into an HTML page:
 | `position`         | "bottom-right" \| "bottom-left" | ❌ No | Corner of the viewport where the FAB and panel anchor. Defaults to `bottom-right`. |
 | `reveal-delay-ms`  | Number | ❌ No    | Milliseconds between each character in the streaming reveal animation. `0` (default) shows characters as fast as they arrive. A positive value (e.g. `20`) produces a typewriter effect. |
 | `default-open`     | Boolean | ❌ No   | If `true`, the chat panel opens automatically on mount. Defaults to `false`. |
+| `inline`           | Boolean | ❌ No   | If `true`, the chat renders in the page instead of as a floating widget: always open, no button in the corner, no close button. It fills its container, so give that a height (e.g. `100dvh` for a full-page chat). Defaults to `false`. |
 | `persist-conversation` | Boolean | ❌ No | Persist the conversation in `localStorage` so it survives page reloads. Defaults to `true`. Set to `false` to disable. |
 | `persist-ttl-hours` | Number | ❌ No   | How long (in hours) to keep a persisted conversation before discarding on next load. Defaults to `168` (7 days). Pass `0` to keep indefinitely. |
 | `persist-storage-key` | String | ❌ No  | Override the `localStorage` key. Defaults to `cloudtrain-chat`. Set distinct keys if you run multiple chatbots on the same page. |

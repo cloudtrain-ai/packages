@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@cloudtrain/chatbot": "*",
-    "@stencil/react-output-target": "~1.6.2"
+    "@stencil/react-output-target": "^1.9.0"
   },
   "peerDependencies": {
     "react": ">=18",

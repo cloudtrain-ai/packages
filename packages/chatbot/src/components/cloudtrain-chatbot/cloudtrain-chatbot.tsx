@@ -123,6 +123,13 @@ export class CloudTrainChatbot {
    */
   @Prop() defaultOpen: boolean = false;
   /**
+   * Render the chat in the page instead of as a floating widget: no button
+   * in the corner, no close button, always open. The chat fills the element
+   * it is placed in, so give that element a height (a full-page chat link
+   * uses `height: 100dvh`).
+   */
+  @Prop({ reflect: true }) inline: boolean = false;
+  /**
    * Persist the conversation in localStorage so it survives page reloads
    * and navigations. Set to `false` to disable persistence entirely.
    */
@@ -344,7 +351,12 @@ export class CloudTrainChatbot {
     if (!this.conversationId && typeof crypto !== 'undefined' && crypto.randomUUID) {
       this.conversationId = crypto.randomUUID();
     }
-    if (this.defaultOpen) {
+    if (this.inline) {
+      // In the page, nothing opens it: it is open from the first paint,
+      // with no body lock, no focus trap and no keyboard popping up.
+      this.isOpen = true;
+      this.hasOpenedOnce = true;
+    } else if (this.defaultOpen) {
       // Defer to after first render so the open transition plays.
       setTimeout(() => {
         if (!this.isOpen) this.toggleChat();
@@ -430,12 +442,13 @@ export class CloudTrainChatbot {
     if (e.key === 'Escape') {
       if (this.confirmingReset) {
         this.confirmingReset = false;
-      } else {
+      } else if (!this.inline) {
         this.toggleChat();
       }
       return;
     }
-    if (e.key === 'Tab' && this.panelRef) {
+    // A floating chat traps focus like a dialog; one in the page does not.
+    if (e.key === 'Tab' && this.panelRef && !this.inline) {
       const focusables = Array.from(
         this.panelRef.querySelectorAll<HTMLElement>(
           'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
@@ -476,7 +489,7 @@ export class CloudTrainChatbot {
 
   @ClickOutside()
   closeOnClickOutside() {
-    if (this.isOpen) {
+    if (this.isOpen && !this.inline) {
       this.toggleChat();
     }
   }
@@ -962,7 +975,7 @@ export class CloudTrainChatbot {
 
     return (
       <Host data-theme={cn(this.activeTheme === 'dark' && 'dark')}>
-        <div class={`fixed ${chatConfig.positions[this.position]} z-50`}>
+        <div class={this.inline ? 'h-full w-full' : `fixed ${chatConfig.positions[this.position]} z-50`}>
           <div
             ref={el => (this.panelRef = el ?? null)}
             aria-hidden={this.isOpen ? 'false' : 'true'}
@@ -973,7 +986,7 @@ export class CloudTrainChatbot {
             // both flag. `inert` takes the whole subtree out of both until it
             // opens; aria-hidden stays for browsers that predate it.
             inert={!this.isOpen}
-            class={cn(
+            class={this.inline ? 'relative flex flex-col h-full w-full bg-background overflow-hidden' : cn(
               'flex flex-col bg-background border sm:rounded-lg shadow-md overflow-hidden transition-all duration-500 ease-out sm:absolute sm:w-[90vw] sm:h-[80vh] fixed inset-0 w-full sm:inset-auto',
               chatConfig.chatPositions[this.position],
               chatConfig.dimensions['md'],
@@ -983,7 +996,7 @@ export class CloudTrainChatbot {
             <ChatHeader
               botName={this.displayName}
               avatarUrl={this.displayAvatar}
-              onClose={this.toggleChat}
+              onClose={this.inline ? undefined : this.toggleChat}
               onReset={this.messages.length > 0 ? this.requestReset : undefined}
             />
             <div class="sr-only" aria-live="polite" aria-atomic="true">{this.announcement}</div>
@@ -1172,6 +1185,7 @@ export class CloudTrainChatbot {
               the ring is a pseudo-element outside it animating transform and
               opacity only - a box-shadow keyframe on the button itself ran on
               the main thread every frame. */}
+          {!this.inline && (
           <div
             class={cn(
               'relative rounded-full',
@@ -1211,6 +1225,7 @@ export class CloudTrainChatbot {
             )}
           </Button>
           </div>
+          )}
         </div>
       </Host>
     );

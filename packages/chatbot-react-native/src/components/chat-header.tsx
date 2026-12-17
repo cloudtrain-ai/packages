@@ -14,7 +14,8 @@ export const ChatHeader = ({
   botName: string;
   avatarUrl?: string | null;
   theme: Theme;
-  onClose: () => void;
+  /** Left out, there is no close button: an inline chat cannot be closed. */
+  onClose?: () => void;
   onReset?: () => void;
 }) => {
   return (
@@ -41,13 +42,15 @@ export const ChatHeader = ({
             <ComposeIcon size={20} color={theme.foreground} />
           </Pressable>
         )}
-        <Pressable
-          onPress={onClose}
-          accessibilityLabel="Close chat"
-          style={({ pressed }) => [styles.iconBtn, pressed && { backgroundColor: theme.accent }]}
-        >
-          <CloseIcon size={20} color={theme.foreground} />
-        </Pressable>
+        {onClose && (
+          <Pressable
+            onPress={onClose}
+            accessibilityLabel="Close chat"
+            style={({ pressed }) => [styles.iconBtn, pressed && { backgroundColor: theme.accent }]}
+          >
+            <CloseIcon size={20} color={theme.foreground} />
+          </Pressable>
+        )}
       </View>
     </View>
   );

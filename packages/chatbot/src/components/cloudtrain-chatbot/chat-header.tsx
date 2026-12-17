@@ -5,7 +5,8 @@ import Avatar from './avatar';
 type Props = {
   botName: string;
   avatarUrl?: string | null;
-  onClose: () => void;
+  /** Left out, there is no close button: an inline chat cannot be closed. */
+  onClose?: () => void;
   onReset?: () => void;
 };
 
@@ -40,6 +41,7 @@ const ChatHeader = ({ botName, avatarUrl, onClose, onReset }: Props) => {
             <span class="sr-only">New conversation</span>
           </button>
         )}
+        {onClose && (
         <button
           type="button"
           onClick={onClose}
@@ -49,6 +51,7 @@ const ChatHeader = ({ botName, avatarUrl, onClose, onReset }: Props) => {
           <X className="h-5 w-5" />
           <span class="sr-only">Close</span>
         </button>
+        )}
       </div>
     </div>
   );
